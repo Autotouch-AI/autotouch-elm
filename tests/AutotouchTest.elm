@@ -143,14 +143,14 @@ suite =
                                 }
                     in
                     Decode.decodeValue
-                        (Decode.map4 (\s l c ic -> ( s, l, c, ic ))
+                        (Decode.map4 (\s l c ic -> { search = s, limit = l, cursor = c, includeCount = ic })
                             (Decode.field "search" Decode.string)
                             (Decode.at [ "pagination", "limit" ] Decode.int)
                             (Decode.at [ "pagination", "cursor" ] Decode.string)
                             (Decode.field "include_count" Decode.bool)
                         )
                         encoded
-                        |> Expect.equal (Ok ( "Acme", 50, "cur_2", True ))
+                        |> Expect.equal (Ok { search = "Acme", limit = 50, cursor = "cur_2", includeCount = True })
             , test "encodes canonical POST /leads/delete selection payload" <|
                 \_ ->
                     Autotouch.encodeDeleteSelection [ "lead_1", " lead_2 ", "" ]

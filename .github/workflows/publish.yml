@@ -1,0 +1,41 @@
+name: Publish to Elm Package Registry
+
+on:
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Elm 0.19.1 and elm-test
+        run: |
+          curl -fSL -o elm.gz https://github.com/elm/compiler/releases/download/0.19.1/binary-for-linux-64-bit.gz
+          gunzip elm.gz
+          chmod +x elm
+          sudo mv elm /usr/local/bin/elm
+          elm --version
+          npm install -g elm-test
+
+      - name: Verify docs and tests
+        run: |
+          elm make --docs=docs.json
+          rm -f docs.json
+          elm-test
+          rm -rf elm-stuff
+
+      - name: Ensure HTTPS remote and clean working tree
+        run: |
+          git remote set-url origin https://github.com/Autotouch-AI/autotouch-elm.git
+          git status --short
+          git tag -l
+
+      - name: Publish to package.elm-lang.org
+        run: printf 'y\ny\ny\n' | elm publish

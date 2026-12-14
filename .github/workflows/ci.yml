@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Elm 0.19.1 and elm-test
+        run: |
+          curl -fSL -o elm.gz https://github.com/elm/compiler/releases/download/0.19.1/binary-for-linux-64-bit.gz
+          gunzip elm.gz
+          chmod +x elm
+          sudo mv elm /usr/local/bin/elm
+          elm --version
+          npm install -g elm-test
+          elm-test --version
+
+      - name: Verify package compilation and docs
+        run: |
+          elm make --docs=docs.json
+          rm -f docs.json
+
+      - name: Run Elm unit tests
+        run: elm-test

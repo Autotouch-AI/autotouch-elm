@@ -22,7 +22,7 @@ jobs:
           chmod +x elm
           sudo mv elm /usr/local/bin/elm
           elm --version
-          npm install -g elm-test
+          npm install -g elm-test@0.19.1-revision18
 
       - name: Verify docs and tests
         run: |
